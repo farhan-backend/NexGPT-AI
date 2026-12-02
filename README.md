@@ -1,59 +1,183 @@
-# NexGPT AI — Master Upgrade 1 (v4.1)
+NexGPT AI 🚀
 
-**Intelligence, Beyond Limits.**  
-Developed by **Mohammed Farhan** (`mohammed.farhan0648@gmail.com`)
+Intelligence, Beyond Limits.
 
-NexGPT AI is a full-stack, multimodal conversational AI platform featuring persistent authentication, private cloud conversation history, context-optimized multi-turn Gemini streaming with automatic retry and fallback, direct binary attachment uploads with real 5-stage progress tracking, multi-page PDF `/FlateDecode` & `ToUnicode` CMap extraction + native visual PDF OCR, speech-to-text voice input, WebRTC/native camera capture, photo & video analysis, and multi-format document analysis (`PDF`, `DOCX`, `PPTX`, `XLSX`, `CSV`, `JSON`, `RTF`, `MD`, `TXT`).
+NexGPT AI is an AI-powered conversational assistant independently developed by Mohammed Farhan. Built around Google's Gemini AI technology, NexGPT aims to provide an intelligent, accessible, multilingual and user-friendly AI experience through a modern interface.
 
----
-
-## What's New in Master Upgrade 1 (Backend Reliability, Gemini API & Attachment Pipeline)
-
-### 1. Eliminated Repeated AI Request Failures After 3–4 Prompts
-- **Conversation Context Optimization (`server/ai/contextManager.ts`)**: Automatically estimates token usage, deduplicates orphaned consecutive `user` messages caused by earlier failed turns, condenses bulky `nexgpt-ui` JSON blocks in older turns into compact summaries, and summarizes older conversation history when turns exceed 12 messages or 24,000 tokens—keeping 10–30+ turn conversations fast and well within model limits.
-- **Optimized Thinking Budget & Multi-Turn Attachment Reuse (`server/ai/geminiProvider.ts`)**: Configures `ThinkingLevel.LOW` on `gemini-3-flash-preview` for low-latency streaming and avoids re-sending raw 12 MB PDF `inlineData` on every historical turn when extracted text chunks are available.
-- **Intelligent Error Classification & Automatic Exponential Backoff + Fallback (`server/ai/geminiProvider.ts`, `src/services/aiService.ts`)**: Classifies HTTP `400`, `401`, `403`, `404`, `408`, `413`, `429` (rate limit vs. quota), `500`, `502`, `503`, `504`, network disconnects, and empty responses into clear, actionable messages. Automatically retries transient errors with exponential backoff + random jitter and falls back to `gemini-3.1-flash-lite-preview` when the primary model is congested.
-- **Endpoint-Scoped Rate Limiters (`server.ts`)**: Separates rate-limit buckets across `chat`, `upload`, and `aux` (`/api/title`, `/api/transcribe`) endpoints so uploading files and generating titles never starve chat message requests.
-- **Privacy-Safe Structured Request Logging & Admin Diagnostics (`server/diagnostics/logger.ts`, `src/components/AdminPanel.tsx`)**: Tracks `requestId`, `endpoint`, `userId`, `conversationId`, `messageCount`, `estimatedContextTokens`, `attachmentCount`, `attachmentTypes`, `modelUsed`, `responseDurationMs`, `statusCode`, `retryAttempts`, and `errorCategory` without logging private message content.
-
-### 2. Fixed PDF & Attachment Upload Failures (Eliminated the 90% Freeze Problem)
-- **Direct Binary Transfer (`POST /api/attachments/upload`, `src/services/aiService.ts`)**: Replaced base64-in-JSON uploads (`33%` size inflation) with raw binary transfer (`Content-Type: application/octet-stream` via `express.raw({ limit: '30mb' })`) and metadata headers (`X-File-Name`, `X-File-Type`, `X-Conversation-Id`), while retaining JSON fallback for video frames.
-- **Real 5-Stage Upload & Extraction Progress (`src/components/ChatInput.tsx`)**:
-  1. `Uploading file...` (`0% -> 65%` real XHR network transfer)
-  2. `Upload complete` (`68%`)
-  3. `Extracting document content...` (`70% -> 90%` server processing)
-  4. `Preparing AI request...` (`96%`)
-  5. `Ready for analysis` (`100%`)
-- **Multi-Page PDF `/FlateDecode` Zlib Decompression & `ToUnicode` CMap Extraction (`server/multimodal/processor.ts`)**:
-  - Verifies `%PDF-` magic header anywhere within the first 1024 bytes (ISO 32000 standard).
-  - Decompresses `/FlateDecode` PDF content streams via Node's built-in `zlib`, parses `ToUnicode` CMap tables (`beginbfchar`/`beginbfrange`), and decodes `BT...ET` text blocks (`Tj`, `TJ` arrays, hex strings, octal escapes) in page order (`[Page 1]`, `[Page 2]`, ...).
-  - Automatically detects scanned or visual-heavy PDFs (`isScannedOrVisualPdf`) and passes native PDF `inlineData` (`application/pdf`) to Gemini for OCR, table, and diagram analysis.
-- **Per-Attachment Retry & Instant Cancellation (`src/App.tsx`, `src/components/ChatInput.tsx`)**: Failed attachment cards display an inline **Retry** button without clearing the user's prompt or other ready attachments, and clicking **Remove (`X`)** aborts any in-flight upload immediately.
+NexGPT AI is designed to bring intelligent conversations, voice interaction, personalized memory, navigation assistance and content understanding together in one platform.
 
 ---
 
-## Key Files Modified & Created
+✨ Features
 
-- `server/ai/contextManager.ts` — Conversation token estimator, consecutive user-message deduplicator, `nexgpt-ui` JSON condenser, and older-history summarizer.
-- `server/diagnostics/logger.ts` — Privacy-safe structured request logger and administrator diagnostics aggregator.
-- `server/multimodal/processor.ts` — Direct binary `Buffer` ingestion, ISO 32000 PDF header validation, `/FlateDecode` zlib stream decompression, `ToUnicode` CMap decoding, scanned PDF detection, `DOCX`/`PPTX`/`XLSX`/`CSV` extraction, and query-aware chunk retrieval.
-- `server/ai/geminiProvider.ts`, `server/ai/types.ts` — `ThinkingLevel.LOW`, exponential backoff + jitter retry, automatic fallback to `gemini-3.1-flash-lite-preview`, comprehensive HTTP status error classification, and multi-turn attachment optimization.
-- `server.ts` — Binary `application/octet-stream` upload middleware, endpoint-scoped rate limiters, SSE heartbeat metadata, and structured diagnostics logging.
-- `src/services/aiService.ts`, `src/services/firestoreService.ts`, `src/App.tsx`, `src/components/ChatInput.tsx`, `src/components/AdminPanel.tsx` — Binary XHR upload with 5-stage progress, upload `AbortSignal` cancellation, per-attachment retry, Firestore attachment subscription across turns, and admin reliability console.
+🤖 1. AI-Powered Conversations
+
+- Intelligent AI conversations powered by Google Gemini.
+- Natural and context-aware responses.
+- Follow-up questions and continuous conversations.
+- Support for everyday questions, education, programming, writing, research and more.
+- Responsive conversation interface.
+
+🌍 2. Multilingual AI Support
+
+- English
+- Hindi
+- Urdu
+- Marathi
+- Arabic
+- French
+- Spanish
+- Chinese
+- Japanese
+- And other supported languages.
+
+Automatic language recognition allows users to communicate naturally without manually selecting a language. The assistant aims to respond in the language used by the user.
+
+🎙️ 3. Voice Interaction
+
+- Voice input through the microphone.
+- Automatic speech recognition and transcription.
+- Multilingual voice input.
+- AI responses through voice playback.
+- Text-to-Speech integration using Google's Gemini TTS.
+- Kore voice preset integration.
+- Playback controls, including play, pause, resume and stop.
+
+🧠 4. AI Memory System
+
+NexGPT AI is designed to provide personalized conversations through a persistent memory system.
+
+- Save user information when explicitly requested.
+- Remember user preferences and relevant details.
+- Retrieve saved information across conversations.
+- Provide personalized responses.
+- Maintain user-specific memory across sessions.
+- Give users control over their saved information.
+
+🗺️ 5. Smart Maps and Navigation
+
+- Location-based assistance with user permission.
+- Route planning between two locations.
+- Driving directions.
+- Walking routes.
+- Cycling route support.
+- Distance and estimated travel time.
+- Interactive map visualization.
+- External navigation through Google Maps.
+
+🔗 6. Link and Content Understanding
+
+NexGPT is designed to help users understand content shared through links.
+
+Supported content targets include:
+
+- YouTube videos.
+- Online documents.
+- PDF documents.
+- Instagram content.
+- Facebook videos.
+- Other supported online resources.
+
+The assistant can analyze accessible content and answer questions about it. Availability depends on the platform's access restrictions and the content provided.
+
+📄 7. Document and File Assistance
+
+- File attachments through the chat interface.
+- PDF document support.
+- Document understanding and analysis.
+- Questions and answers based on uploaded content.
+- Attachment previews and processing.
+
+💬 8. Modern Chat Interface
+
+- Clean, minimal and responsive design.
+- Dark-themed interface.
+- Conversation history.
+- Search conversations.
+- New chat functionality.
+- Responsive message composer.
+- Mobile and desktop optimization.
+- Smooth typing experience.
+- Attachment menu.
+- Voice interaction controls.
+
+🔐 9. Authentication and User Management
+
+- Firebase Authentication.
+- Google sign-in.
+- Email and password authentication.
+- User-specific chat history.
+- Secure account management.
+- Persistent user preferences.
+
+👑 10. Admin Console
+
+NexGPT AI includes an administrator interface designed for authorized administration.
+
+- Restricted administrator access.
+- Administrative controls.
+- User and application management.
+- Model configuration.
+- Usage and system monitoring.
+
+Administrator privileges are restricted to the authorized administrator account.
 
 ---
 
-## Running & Deploying
+🛠️ Technology Stack
 
-```bash
-# Install dependencies
-npm install
+Technology| Purpose
+Google Gemini API| AI conversations
+Gemini TTS| Voice generation
+Firebase Authentication| User authentication
+Firebase Firestore| User data and conversation storage
+Firebase Backend Services| Secure backend operations
+JavaScript| Application functionality
+HTML5| Application structure
+CSS3| Interface styling
+Maps integration| Location and route assistance
 
-# Run full-stack development server on port 3000
-npm run dev
+The exact technologies and services used may vary according to the implementation of individual modules.
 
-# Type-check and build production bundle
-npm run lint
-npm run build
-```
+---
 
+🎯 Project Vision
+
+The vision behind NexGPT AI is to build a unified AI assistant that makes artificial intelligence easier to access and use.
+
+Rather than limiting users to basic text conversations, NexGPT aims to combine intelligent assistance, multilingual communication, voice interaction, personalized memory, navigation and document understanding in one application.
+
+The goal is to continuously improve the platform's performance, reliability, accessibility and user experience.
+
+---
+
+👨‍💻 Developer
+
+Mohammed Farhan
+
+Independent Developer and Creator of NexGPT AI.
+
+NexGPT AI is an independently developed project created with the vision of building intelligent and useful AI-powered applications.
+
+---
+
+📌 Project Information
+
+- Project Name: NexGPT AI
+- Category: Artificial Intelligence / AI Assistant
+- AI Provider: Google Gemini
+- Platform: Web Application
+- Developer: Mohammed Farhan
+- Tagline: Intelligence, Beyond Limits.
+
+---
+
+❤️ Acknowledgements
+
+Special thanks to Google for providing Gemini AI technologies and the developer ecosystem that makes AI-powered applications possible.
+
+---
+
+Built by Mohammed Farhan with ❤️
+
+Intelligence, Beyond Limits.
