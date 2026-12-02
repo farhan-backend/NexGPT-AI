@@ -1,0 +1,327 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "katex/dist/katex.min.css";
+
+:root {
+  --bg-main: #ffffff;
+  --bg-sidebar: #f7f7f8;
+  --bg-surface: #f4f4f5;
+  --bg-hover: #eceef0;
+  --bg-active: #e5e7eb;
+  --bg-user-bubble: #2563eb;
+  --text-user-bubble: #ffffff;
+  --bg-code: #f8f9fa;
+  --bg-code-header: #eff1f3;
+  --text-primary: #202123;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --border-subtle: #e5e7eb;
+  --border-strong: #d1d5db;
+  --accent: #0f766e;
+  --accent-hover: #0d655e;
+  --accent-soft: rgba(15, 118, 110, 0.1);
+  --accent-blue: #2563eb;
+  --accent-blue-hover: #1d4ed8;
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --app-viewport-height: 100dvh;
+  --app-viewport-offset-top: 0px;
+  --app-keyboard-height: 0px;
+}
+
+.dark {
+  --bg-main: #212121;
+  --bg-sidebar: #171717;
+  --bg-surface: #2a2a2a;
+  --bg-hover: #2f2f2f;
+  --bg-active: #343434;
+  --bg-user-bubble: #2563eb;
+  --text-user-bubble: #ffffff;
+  --bg-code: #18181b;
+  --bg-code-header: #232327;
+  --text-primary: #ececec;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --border-subtle: #383838;
+  --border-strong: #4b4b4b;
+  --accent: #14b8a6;
+  --accent-hover: #2dd4bf;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-blue: #2563eb;
+  --accent-blue-hover: #1d4ed8;
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* Prose & Markdown styling for assistant responses */
+.nexgpt-markdown,
+.nexgpt-normal-wrap {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+
+.nexgpt-markdown {
+  font-size: 0.96875rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+  max-width: 100%;
+}
+
+.nexgpt-markdown > *:first-child {
+  margin-top: 0;
+}
+
+.nexgpt-markdown > *:last-child {
+  margin-bottom: 0;
+}
+
+.nexgpt-markdown p {
+  margin-top: 0.75em;
+  margin-bottom: 0.75em;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.nexgpt-markdown h1,
+.nexgpt-markdown h2,
+.nexgpt-markdown h3,
+.nexgpt-markdown h4 {
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+  margin-top: 1.35em;
+  margin-bottom: 0.55em;
+  letter-spacing: -0.015em;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.nexgpt-markdown h1 {
+  font-size: clamp(1.25rem, 2.5vw, 1.45rem);
+}
+
+.nexgpt-markdown h2 {
+  font-size: clamp(1.12rem, 2.1vw, 1.22rem);
+}
+
+.nexgpt-markdown h3 {
+  font-size: clamp(1.02rem, 1.8vw, 1.08rem);
+}
+
+.nexgpt-markdown ul,
+.nexgpt-markdown ol {
+  margin-top: 0.65em;
+  margin-bottom: 0.65em;
+  padding-left: 1.35rem;
+}
+
+.nexgpt-markdown ul {
+  list-style-type: disc;
+}
+
+.nexgpt-markdown ol {
+  list-style-type: decimal;
+}
+
+.nexgpt-markdown li {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.nexgpt-markdown li > p {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+}
+
+.nexgpt-markdown blockquote {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.nexgpt-markdown hr {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 1.5rem 0;
+}
+
+.nexgpt-markdown a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.nexgpt-markdown a:hover {
+  color: var(--accent-hover);
+}
+
+.nexgpt-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.nexgpt-markdown th,
+.nexgpt-markdown td {
+  border: 1px solid var(--border-subtle);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: normal;
+}
+
+.nexgpt-markdown th {
+  background-color: var(--bg-surface);
+  font-weight: 600;
+}
+
+.nexgpt-markdown .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+  margin: 0.75rem 0;
+}
+
+.nexgpt-markdown .katex {
+  font-size: 1.04em;
+}
+
+@keyframes nexgpt-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nexgpt-popover-in {
+  animation: nexgpt-popover-in 140ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Mobile-safe visible viewport shell (keeps composer cleanly above Android/iOS keyboard) */
+.nexgpt-app-shell {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--app-viewport-offset-top, 0px);
+  height: var(--app-viewport-height, 100dvh);
+  transition: height 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 768px) and (pointer: fine), (min-width: 1024px) {
+  .nexgpt-app-shell {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    height: 100dvh;
+    transition: none;
+  }
+}
+
+/* Composer bottom spacing: clears Android nav bar when closed, keeps crisp gap above keyboard when open */
+.nexgpt-composer-shell {
+  padding-top: 0.375rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  transition: padding-bottom 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-keyboard-open="true"] .nexgpt-composer-shell {
+  padding-bottom: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .nexgpt-composer-shell {
+    padding-top: 0.375rem;
+    padding-bottom: 1rem;
+  }
+
+  html[data-keyboard-open="true"] .nexgpt-composer-shell {
+    padding-bottom: 0.75rem;
+  }
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

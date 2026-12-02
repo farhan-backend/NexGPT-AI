@@ -1,0 +1,10 @@
+{
+  "name": "NexGPT AI",
+  "description": "Intelligence, Beyond Limits. An independently developed conversational AI assistant.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,822 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and application preferences isolated to the authenticated user or administrator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User full name or display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address (empty string if authenticated via phone only).",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Verified E.164 phone number (empty string if not linked).",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile avatar URL.",
+          "minLength": 0,
+          "maxLength": 1024
+        },
+        "authProvider": {
+          "type": "string",
+          "description": "Primary authentication provider identifier.",
+          "enum": ["google.com", "password", "phone"]
+        },
+        "theme": {
+          "type": "string",
+          "description": "Saved appearance preference.",
+          "enum": ["light", "dark", "system"]
+        },
+        "enterToSend": {
+          "type": "boolean",
+          "description": "Whether pressing Enter submits the chat composer."
+        },
+        "memoryEnabled": {
+          "type": "boolean",
+          "description": "Whether persistent cross-chat personal memory is enabled for this user."
+        },
+        "ttsEnabled": {
+          "type": "boolean",
+          "description": "Whether AI response read-aloud speaker buttons are enabled."
+        },
+        "ttsAutoDetectLanguage": {
+          "type": "boolean",
+          "description": "Whether response language (English, Hindi, Urdu, Marathi) is automatically detected for speech synthesis."
+        },
+        "ttsDefaultVoice": {
+          "type": "string",
+          "description": "Default voice identity selected by the user.",
+          "enum": ["kore", "puck", "charon", "zephyr", "fenrir"]
+        },
+        "ttsSpeed": {
+          "type": "number",
+          "description": "Speaking speed multiplier (0.5 to 2.0)."
+        },
+        "ttsPitch": {
+          "type": "number",
+          "description": "Voice pitch multiplier (0.5 to 1.5)."
+        },
+        "ttsModelVoices": {
+          "type": "object",
+          "description": "Per-model voice profile mapping across NexGPT AI models."
+        },
+        "preferredModelProfile": {
+          "type": "string",
+          "description": "Selected AI model profile for response voice identity.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last profile update server timestamp."
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Most recent activity server timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "phoneNumber",
+        "photoURL",
+        "authProvider",
+        "theme",
+        "enterToSend",
+        "createdAt",
+        "updatedAt",
+        "lastActiveAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A private chat conversation belonging strictly to a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title derived from the first meaningful user message or renamed by the user.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "isAutoTitled": {
+          "type": "boolean",
+          "description": "Whether the title was automatically refined or manually renamed."
+        },
+        "isPinned": {
+          "type": "boolean",
+          "description": "Whether this conversation is pinned to the top of the user's sidebar."
+        },
+        "searchSnippet": {
+          "type": "string",
+          "description": "Plain-text preview snippet of recent messages for cross-conversation message search.",
+          "minLength": 0,
+          "maxLength": 1200
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total number of messages stored in this conversation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Conversation creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Most recent message or rename server timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "isAutoTitled",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "An individual user or assistant message inside a conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent conversation.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Sender role.",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "description": "Markdown or plain-text message content.",
+          "minLength": 1,
+          "maxLength": 100000
+        },
+        "feedback": {
+          "type": "string",
+          "description": "User rating on assistant response.",
+          "enum": ["none", "up", "down"]
+        },
+        "model": {
+          "type": "string",
+          "description": "AI provider or model identifier used for generation.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "createdAtOrder": {
+          "type": "integer",
+          "description": "Monotonic client sequence timestamp (epoch ms) for deterministic chronological ordering."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Message creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Message update server timestamp."
+        }
+      },
+      "required": [
+        "conversationId",
+        "userId",
+        "role",
+        "content",
+        "feedback",
+        "model",
+        "createdAtOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit administrator role registry entry managed exclusively by administrators.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Administrator Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified administrator email.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "AttachmentMetadata": {
+      "title": "AttachmentMetadata",
+      "description": "Metadata record for a user-uploaded multimodal file attachment associated with a conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "messageId": {
+          "type": "string",
+          "description": "Associated chat message ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent conversation.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original sanitized file name.",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "fileType": {
+          "type": "string",
+          "description": "Verified MIME type.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Attachment media category.",
+          "enum": ["image", "video", "document", "audio"]
+        },
+        "fileSize": {
+          "type": "integer",
+          "description": "File size in bytes."
+        },
+        "storageRef": {
+          "type": "string",
+          "description": "Server storage reference identifier.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "processingStatus": {
+          "type": "string",
+          "description": "Current multimodal processing status.",
+          "enum": ["ready", "processing", "error"]
+        },
+        "summaryPreview": {
+          "type": "string",
+          "description": "Short metadata or extracted preview summary.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Upload server timestamp."
+        }
+      },
+      "required": [
+        "conversationId",
+        "messageId",
+        "userId",
+        "fileName",
+        "fileType",
+        "category",
+        "fileSize",
+        "storageRef",
+        "processingStatus",
+        "summaryPreview",
+        "createdAt"
+      ]
+    },
+    "AdminQuotaPolicy": {
+      "title": "AdminQuotaPolicy",
+      "description": "Administrator-only AI quota, fair-use, token budget, and cost protection configuration.",
+      "type": "object",
+      "properties": {
+        "aiGenerationEnabled": {
+          "type": "boolean",
+          "description": "Global switch to pause or resume AI generation."
+        },
+        "model": {
+          "type": "string",
+          "description": "Centralized locked Gemini model identifier.",
+          "enum": ["gemini-3.5-flash-lite"],
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "maxRequestsPerUserTotal": {
+          "type": "integer",
+          "description": "Maximum total requests per user."
+        },
+        "requestsPerMinutePerUser": {
+          "type": "integer",
+          "description": "Per-user requests per minute."
+        },
+        "requestsPerDayPerUser": {
+          "type": "integer",
+          "description": "Per-user requests per day."
+        },
+        "requestsPerMinutePerIp": {
+          "type": "integer",
+          "description": "Per-IP requests per minute."
+        },
+        "maxInputTokens": {
+          "type": "integer",
+          "description": "Maximum input context token budget."
+        },
+        "maxOutputTokens": {
+          "type": "integer",
+          "description": "Maximum output token budget."
+        },
+        "maxConcurrentRequestsPerUser": {
+          "type": "integer",
+          "description": "Maximum concurrent in-flight requests per user."
+        },
+        "projectRpmLimit": {
+          "type": "integer",
+          "description": "Project-wide requests per minute quota."
+        },
+        "projectRpdLimit": {
+          "type": "integer",
+          "description": "Project-wide requests per day quota."
+        },
+        "projectTpmLimit": {
+          "type": "integer",
+          "description": "Project-wide tokens per minute quota."
+        },
+        "projectTpdLimit": {
+          "type": "integer",
+          "description": "Project-wide tokens per day quota."
+        },
+        "maxConcurrentRequestsProject": {
+          "type": "integer",
+          "description": "Project-wide max concurrent in-flight AI requests."
+        },
+        "projectDailyTokenCeiling": {
+          "type": "integer",
+          "description": "Project-wide daily token ceiling."
+        },
+        "projectMonthlyTokenCeiling": {
+          "type": "integer",
+          "description": "Project-wide monthly token ceiling."
+        },
+        "fairUsePolicy": {
+          "type": "string",
+          "description": "Dynamic fair-use allocation profile.",
+          "enum": ["generous", "balanced", "strict"],
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "alertsEnabled": {
+          "type": "boolean",
+          "description": "Whether administrator usage alerts are enabled."
+        },
+        "alertThresholdPct": {
+          "type": "integer",
+          "description": "Percentage threshold for triggering usage alerts."
+        },
+        "abuseDetectionEnabled": {
+          "type": "boolean",
+          "description": "Whether automated abuse detection is active."
+        },
+        "imageGenerationEnabled": {
+          "type": "boolean",
+          "description": "Global switch to pause or resume AI image generation."
+        },
+        "dailyImageLimitPerUser": {
+          "type": "integer",
+          "description": "Maximum daily AI-generated images allowed per ordinary user (resets at 12:00 AM IST)."
+        },
+        "imageRequestsPerMinutePerUser": {
+          "type": "integer",
+          "description": "Per-user image generation requests per minute."
+        },
+        "projectDailyImageCeiling": {
+          "type": "integer",
+          "description": "Project-wide daily AI image generation ceiling."
+        },
+        "projectMonthlyImageCeiling": {
+          "type": "integer",
+          "description": "Project-wide monthly AI image generation ceiling."
+        },
+        "primaryImageModel": {
+          "type": "string",
+          "description": "Primary Gemini image generation model identifier.",
+          "enum": [
+            "gemini-3.1-flash-image",
+            "gemini-3.1-flash-image-preview",
+            "gemini-3.1-flash-lite-image"
+          ],
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "fallbackImageModel": {
+          "type": "string",
+          "description": "Fallback Gemini image generation model identifier.",
+          "enum": [
+            "gemini-3.1-flash-lite-image",
+            "gemini-3.1-flash-image",
+            "gemini-3.1-flash-image-preview"
+          ],
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "imageMaxRetries": {
+          "type": "integer",
+          "description": "Maximum automatic retry attempts per image model on transient errors."
+        },
+        "imageRetryBaseDelayMs": {
+          "type": "integer",
+          "description": "Base exponential backoff delay in milliseconds before retrying transient image errors."
+        },
+        "imageRequestTimeoutMs": {
+          "type": "integer",
+          "description": "Per-attempt timeout in milliseconds for upstream Gemini image requests."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Administrator UID who last saved this policy.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "aiGenerationEnabled",
+        "model",
+        "maxRequestsPerUserTotal",
+        "requestsPerMinutePerUser",
+        "requestsPerDayPerUser",
+        "requestsPerMinutePerIp",
+        "maxInputTokens",
+        "maxOutputTokens",
+        "maxConcurrentRequestsPerUser",
+        "projectRpmLimit",
+        "projectRpdLimit",
+        "projectTpmLimit",
+        "projectTpdLimit",
+        "maxConcurrentRequestsProject",
+        "projectDailyTokenCeiling",
+        "projectMonthlyTokenCeiling",
+        "fairUsePolicy",
+        "alertsEnabled",
+        "alertThresholdPct",
+        "abuseDetectionEnabled",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "UserMemory": {
+      "title": "UserMemory",
+      "description": "A persistent personal memory entry belonging strictly to a single authenticated user and accessible across all their conversations.",
+      "type": "object",
+      "properties": {
+        "memoryId": {
+          "type": "string",
+          "description": "Unique identifier matching the Firestore document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent user document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Memory domain category.",
+          "enum": ["Personal", "Education", "Career", "Skills", "Projects", "Preferences", "Other"]
+        },
+        "memoryKey": {
+          "type": "string",
+          "description": "Normalized semantic slot key used to deduplicate and update related facts cleanly.",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
+        "memoryContent": {
+          "type": "string",
+          "description": "Concise factual personal memory statement preserved in the user's intended meaning.",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceConversationId": {
+          "type": "string",
+          "description": "Optional source conversation ID where the memory originated, or empty string if added manually.",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$"
+        },
+        "importance": {
+          "type": "integer",
+          "description": "Priority score from 1 (low) to 5 (core identity/preference)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the memory entry.",
+          "enum": ["active", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Memory creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Most recent memory update server timestamp."
+        }
+      },
+      "required": [
+        "memoryId",
+        "userId",
+        "category",
+        "memoryKey",
+        "memoryContent",
+        "sourceConversationId",
+        "importance",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GeneratedImage": {
+      "title": "GeneratedImage",
+      "description": "Metadata for an AI-generated or edited image belonging strictly to a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "imageId": {
+          "type": "string",
+          "description": "Unique image identifier matching the Firestore document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Conversation ID where this image was generated.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "messageId": {
+          "type": "string",
+          "description": "Assistant message ID linked to this generated image.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "originalPrompt": {
+          "type": "string",
+          "description": "User prompt submitted for generation or editing.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "refinedPrompt": {
+          "type": "string",
+          "description": "Visual composition prompt enhanced cleanly for Gemini image generation.",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "mode": {
+          "type": "string",
+          "description": "Generation workflow mode.",
+          "enum": ["generate", "edit", "variation", "improve"]
+        },
+        "sourceImageId": {
+          "type": "string",
+          "description": "Optional parent image or attachment ID when editing or creating variations.",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$"
+        },
+        "storageRef": {
+          "type": "string",
+          "description": "Authenticated server/storage path reference for loading image bytes.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "Binary image MIME type.",
+          "enum": ["image/png", "image/jpeg", "image/webp"]
+        },
+        "width": {
+          "type": "integer",
+          "description": "Pixel width of the generated image."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Pixel height of the generated image."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "description": "Aspect ratio preset.",
+          "enum": ["1:1", "3:4", "4:3", "9:16", "16:9"]
+        },
+        "model": {
+          "type": "string",
+          "description": "Image model identifier used.",
+          "enum": [
+            "gemini-3.1-flash-image",
+            "gemini-3.1-flash-image-preview",
+            "gemini-3.1-flash-lite-image"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "description": "Image generation status.",
+          "enum": ["ready", "error"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Image creation server timestamp."
+        }
+      },
+      "required": [
+        "imageId",
+        "userId",
+        "conversationId",
+        "messageId",
+        "originalPrompt",
+        "refinedPrompt",
+        "mode",
+        "sourceImageId",
+        "storageRef",
+        "mimeType",
+        "width",
+        "height",
+        "aspectRatio",
+        "model",
+        "status",
+        "createdAt"
+      ]
+    },
+    "UserImageQuota": {
+      "title": "UserImageQuota",
+      "description": "Daily IST image generation quota counter isolated per user UID and IST calendar date.",
+      "type": "object",
+      "properties": {
+        "quotaDate": {
+          "type": "string",
+          "description": "IST calendar date key in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dailyQuota": {
+          "type": "integer",
+          "description": "Configured daily image generation limit applied for this date."
+        },
+        "imagesGenerated": {
+          "type": "integer",
+          "description": "Total successful images generated by this user on this IST date."
+        },
+        "remainingImages": {
+          "type": "integer",
+          "description": "Remaining daily image generations for this IST date."
+        },
+        "lastGeneratedAt": {
+          "type": "integer",
+          "description": "Epoch milliseconds of the most recent successful image generation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last quota update."
+        }
+      },
+      "required": [
+        "quotaDate",
+        "userId",
+        "dailyQuota",
+        "imagesGenerated",
+        "remainingImages",
+        "lastGeneratedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles and preferences keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/UserMemory" },
+      "description": "Private persistent cross-chat personal memories isolated strictly to the owning authenticated user."
+    },
+    "/users/{userId}/generatedImages/{imageId}": {
+      "schema": { "$ref": "#/entities/GeneratedImage" },
+      "description": "Private AI-generated image metadata records isolated strictly to the owning authenticated user."
+    },
+    "/users/{userId}/imageQuotas/{quotaDate}": {
+      "schema": { "$ref": "#/entities/UserImageQuota" },
+      "description": "Daily IST image generation quota usage records keyed by YYYY-MM-DD in Asia/Kolkata."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Top-level conversations owned by individual users."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Subcollection of ordered chat messages belonging to a parent conversation."
+    },
+    "/conversations/{conversationId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/AttachmentMetadata" },
+      "description": "Subcollection of multimodal file attachment metadata belonging to a parent conversation."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator lookup collection."
+    },
+    "/adminSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminQuotaPolicy" },
+      "description": "Administrator-only AI quota, fair-use, and cost protection configuration."
+    }
+  }
+}

@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default-deny safety net
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isExclusiveAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'mohammed.farhan0648@gmail.com' &&
+        request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Per-user private multimodal attachments (owner-only, max 60 MB)
+    match /users/{userId}/attachments/{attachmentId} {
+      allow read: if isSignedIn() && isValidId(userId) && isValidId(attachmentId) && request.auth.uid == userId;
+      allow create, update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidId(attachmentId) &&
+        request.auth.uid == userId &&
+        request.resource.size > 0 &&
+        request.resource.size <= 60 * 1024 * 1024;
+      allow delete: if isSignedIn() && isValidId(userId) && isValidId(attachmentId) && request.auth.uid == userId;
+    }
+
+    // Administrator-only system exports & backups (strictly single exclusive verified Google admin)
+    match /admin/{allPaths=**} {
+      allow read, write: if isExclusiveAdmin();
+    }
+  }
+}
