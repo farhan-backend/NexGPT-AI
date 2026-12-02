@@ -178,6 +178,6 @@ Special thanks to Google for providing Gemini AI technologies and the developer 
 
 ---
 
-Built by Mohammed Farhan with ❤️
+Created with ❤️ Mohammed Farhan.
 
 Intelligence, Beyond Limits.
